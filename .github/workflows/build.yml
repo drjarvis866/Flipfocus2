@@ -15,8 +15,12 @@ jobs:
       - name: Unzip project
         run: unzip -o FlipFocus-android-project.zip -d project
       - name: Build debug APK
-        run: gradle -p project assembleDebug --stacktrace
+        run: |
+          DIR=$(dirname "$(find project -name settings.gradle -o -name settings.gradle.kts | head -1)")
+          echo "Project folder: $DIR"
+          gradle -p "$DIR" assembleDebug --stacktrace
+          cp "$(find project -name app-debug.apk | head -1)" app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: FlipFocus-APK
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+          path: app-debug.apk
